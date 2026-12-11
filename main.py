@@ -1,7 +1,9 @@
 """Exact MST solver (Kruskal + union-find) for the make.fun MST Blitz.
 
 Reads one graph from /input/<id>.in and writes the exact MST total weight
-(or -1 when disconnected) to /output/<id>.out.
+(or -1 when disconnected) to /output/<id>.out. The input/output directories
+come from MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR when set (the process
+driver passes its mounts that way), else /input and /output.
 
 Input format: first line "n m", then m lines "u v w" (0-based vertices,
 0 <= w < 2**62). Pure Python 3.13 standard library, deterministic, no
@@ -72,8 +74,10 @@ def main():
         with open(sys.argv[2], "w") as f:
             f.write(str(ans))
         return
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         names = []
     in_name = None
@@ -82,12 +86,12 @@ def main():
             in_name = name
             break
     if in_name is not None:
-        in_path = "/input/" + in_name
-        out_path = "/output/" + in_name[:-3] + ".out"
+        in_path = in_dir + "/" + in_name
+        out_path = out_dir + "/" + in_name[:-3] + ".out"
         with open(in_path, "rb") as f:
             data = f.read()
         ans = solve(data)
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(out_dir, exist_ok=True)
         with open(out_path, "w") as f:
             f.write(str(ans))
         return
